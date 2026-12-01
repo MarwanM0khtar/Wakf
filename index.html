@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Daily Tracker — المتابع اليومي</title>
+  <meta name="description" content="A personal daily tracker for awrad, dhikr, habits and tasks. Everything stays on your device.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0a0a'/%3E%3Cpath d='M9 17l5 5 9-11' fill='none' stroke='%234ade80' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <!-- Apply saved theme and language before first paint (Arabic is the default) -->
+  <script>try{var d=document.documentElement,t=localStorage.getItem('dailytracker.theme'),l=localStorage.getItem('dailytracker.lang')||'ar';if(t)d.dataset.theme=t;d.lang=l;d.dir=l==='ar'?'rtl':'ltr'}catch(e){}</script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-10z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#today">
+      <span class="logo" aria-hidden="true">ورد</span>
+      <span data-i18n="brand">المتابع اليومي</span>
+    </a>
+    <div class="topbar-actions">
+      <button class="icon-btn lang-btn" id="lang-toggle" data-action="lang" type="button"></button>
+      <button class="icon-btn" id="theme-toggle" data-action="theme" type="button" data-i18n-aria="aria.theme">
+        <svg class="ic" aria-hidden="true"><use id="theme-icon" href="#i-moon"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="nav" aria-label="Primary">
+    <a href="#today" data-nav="today"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span data-i18n="nav.today">Today</span></a>
+    <a href="#items" data-nav="items"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span data-i18n="nav.items">Items</span></a>
+    <a href="#missed" data-nav="missed"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span data-i18n="nav.missed">Missed</span></a>
+    <a href="#profile" data-nav="profile"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span data-i18n="nav.profile">Profile</span></a>
+  </nav>
+
+  <!-- Today -->
+  <section class="view" id="view-today" data-view="today" aria-labelledby="today-greeting">
+    <div class="hero">
+      <div>
+        <p class="dates"><strong id="today-hijri"></strong><span id="today-date"></span></p>
+        <h1 id="today-greeting"></h1>
+        <p class="sub" id="today-sub"></p>
+      </div>
+      <div class="ring" id="ring" aria-hidden="true">
+        <svg viewBox="0 0 80 80"><circle class="ring-bg" cx="40" cy="40" r="34"/><circle class="ring-fg" id="ring-fg" cx="40" cy="40" r="34"/></svg>
+        <span id="ring-label"></span>
+      </div>
+    </div>
+    <div class="chips" id="today-filters" role="group" data-i18n-aria="aria.filter"></div>
+    <div class="list" id="today-list"></div>
+  </section>
+
+  <!-- All items -->
+  <section class="view" id="view-items" data-view="items" hidden aria-labelledby="items-title">
+    <div class="section-head">
+      <h1 id="items-title" data-i18n="items.title">All items</h1>
+      <p class="sub" id="items-sub"></p>
+    </div>
+    <div id="items-list"></div>
+  </section>
+
+  <!-- Missed Wird History -->
+  <section class="view" id="view-missed" data-view="missed" hidden aria-labelledby="missed-title">
+    <div class="section-head">
+      <h1 id="missed-title" data-i18n="missed.title">Missed Wird History</h1>
+      <p class="sub" id="missed-sub"></p>
+    </div>
+    <div id="missed-list"></div>
+  </section>
+
+  <!-- Profile (rendered by app.js) -->
+  <section class="view" id="view-profile" data-view="profile" hidden aria-label="Profile">
+    <div id="profile-root"></div>
+  </section>
+</main>
+
+<button class="fab" id="fab" data-action="add" type="button">
+  <svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="add">Add item</span>
+</button>
+
+<!-- Item dialog -->
+<dialog id="item-dialog" class="dialog" aria-labelledby="item-dialog-title">
+  <form id="item-form" autocomplete="off">
+    <header class="dialog-head">
+      <h2 id="item-dialog-title"></h2>
+      <button class="icon-btn" type="button" data-action="close-dialog" data-i18n-aria="aria.close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </header>
+
+    <label class="field"><span data-i18n="f.title">Title</span>
+      <input name="title" required maxlength="120" dir="auto" data-i18n-ph="f.title.ph">
+    </label>
+    <label class="field"><span><span data-i18n="f.note">Note</span> <em data-i18n="f.optional">(optional)</em></span>
+      <input name="note" maxlength="160" dir="auto">
+    </label>
+    <label class="field"><span data-i18n="f.category">Category</span>
+      <input name="category" list="category-list" maxlength="40" dir="auto" data-i18n-ph="f.category.ph">
+      <datalist id="category-list"></datalist>
+    </label>
+
+    <fieldset class="field"><legend data-i18n="f.repeats">Repeats</legend>
+      <div class="segmented">
+        <label><input type="radio" name="recur" value="daily" checked><span data-i18n="r.daily">Daily</span></label>
+        <label><input type="radio" name="recur" value="weekly"><span data-i18n="r.weekly">Weekly</span></label>
+        <label><input type="radio" name="recur" value="once"><span data-i18n="r.once">One-time</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="field" id="weekday-field" hidden><legend data-i18n="f.days">On these days</legend>
+      <div class="weekdays" id="weekdays"></div>
+    </fieldset>
+
+    <div class="field">
+      <label for="f-target"><span><span data-i18n="f.target">Target count</span> <em data-i18n="f.perday">(per day)</em></span></label>
+      <input id="f-target" name="target" type="number" min="1" max="1000000" value="1" inputmode="numeric">
+      <div class="chips mini" id="target-chips"></div>
+    </div>
+
+    <footer class="dialog-foot">
+      <button class="btn danger" type="button" id="delete-btn" data-action="delete-item" data-i18n="delete" hidden>Delete</button>
+      <span class="spacer"></span>
+      <button class="btn" type="button" data-action="close-dialog" data-i18n="cancel">Cancel</button>
+      <button class="btn primary" type="submit" data-i18n="save">Save</button>
+    </footer>
+  </form>
+</dialog>
+
+<!-- Profile / onboarding dialog -->
+<dialog id="profile-dialog" class="dialog" aria-labelledby="profile-dialog-title">
+  <form id="profile-form" autocomplete="off">
+    <header class="dialog-head"><h2 id="profile-dialog-title"></h2></header>
+    <p class="muted" id="profile-lead"></p>
+    <label class="field"><span data-i18n="p.name">Your name</span>
+      <input name="name" maxlength="40" dir="auto" data-i18n-ph="p.name.ph">
+    </label>
+    <label class="field"><span><span data-i18n="p.motto">Motto</span> <em data-i18n="f.optional">(optional)</em></span>
+      <input name="motto" maxlength="120" dir="auto" data-i18n-ph="p.motto.ph">
+    </label>
+    <footer class="dialog-foot">
+      <button class="btn" type="button" id="skip-btn" data-action="skip-profile" data-i18n="p.skip">Skip for now</button>
+      <span class="spacer"></span>
+      <button class="btn" type="button" id="profile-cancel" data-action="close-dialog" data-i18n="cancel" hidden>Cancel</button>
+      <button class="btn primary" type="submit" id="profile-submit"></button>
+    </footer>
+  </form>
+</dialog>
+
+<!-- Missed wird: why was it not completed? -->
+<dialog id="missed-dialog" class="dialog" aria-labelledby="missed-dialog-title">
+  <form id="missed-form" autocomplete="off" novalidate>
+    <header class="dialog-head">
+      <h2 id="missed-dialog-title"></h2>
+      <button class="icon-btn" type="button" data-action="close-dialog" data-i18n-aria="aria.close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </header>
+    <p class="missed-for"><strong id="missed-wird" dir="auto"></strong><span class="muted" id="missed-date"></span></p>
+    <label class="field"><span data-i18n="m.reason">Reason</span>
+      <textarea name="reason" rows="4" maxlength="500" required dir="auto" data-i18n-ph="m.ph" aria-describedby="missed-error"></textarea>
+    </label>
+    <p class="field-error" id="missed-error" role="alert" hidden data-i18n="m.required"></p>
+    <p class="muted" id="missed-warn" hidden data-i18n="m.donewarn"></p>
+    <footer class="dialog-foot">
+      <span class="spacer"></span>
+      <button class="btn" type="button" data-action="close-dialog" data-i18n="cancel">Cancel</button>
+      <button class="btn primary" type="submit" id="missed-submit"></button>
+    </footer>
+  </form>
+</dialog>
+
+<input type="file" id="import-file" accept="application/json,.json" hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
